@@ -7,7 +7,7 @@ data/
 checkpoints/
 logs/
 
-# Model weights are released separately after their license review
+# Model weights and trained tokenizer artifacts remain local
 *.pt
 *.pth
 *.safetensors

@@ -30,10 +30,130 @@ from ncgpt.utils import (
 )
 
 
+MODEL_STRUCTURE_FIELDS = (
+    "vocab_size",
+    "block_size",
+    "n_layer",
+    "n_head",
+    "n_embd",
+    "bias",
+)
+
+
 def build_config(path: Path) -> dict[str, Any]:
     cfg = load_yaml(path)
     cfg["_config_path"] = str(path)
     return cfg
+
+
+def resolve_training_schedule(
+    train_cfg: dict[str, Any],
+    data_manifest: dict[str, Any],
+    block_size: int,
+) -> dict[str, Any]:
+    tokens_per_step = (
+        int(train_cfg["batch_size"])
+        * int(train_cfg["gradient_accumulation_steps"])
+        * int(block_size)
+    )
+    if tokens_per_step <= 0:
+        raise ValueError("tokens per optimizer step must be positive")
+    try:
+        train_tokens = int(data_manifest["splits"]["train"]["tokens"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError("token manifest must contain splits.train.tokens") from exc
+    if train_tokens <= block_size + 1:
+        raise ValueError(
+            f"train split has too few tokens ({train_tokens}) for block_size={block_size}"
+        )
+
+    configured_max_iters = train_cfg.get("max_iters")
+    max_epochs = train_cfg.get("max_epochs")
+    if configured_max_iters is None:
+        if max_epochs is None or float(max_epochs) <= 0:
+            raise ValueError("set a positive train.max_iters or train.max_epochs")
+        max_iters = max(1, math.ceil(train_tokens * float(max_epochs) / tokens_per_step))
+        schedule_mode = "max_epochs"
+    else:
+        max_iters = int(configured_max_iters)
+        if max_iters <= 0:
+            raise ValueError("train.max_iters must be positive")
+        schedule_mode = "max_iters"
+
+    configured_warmup = train_cfg.get("warmup_iters")
+    if configured_warmup is None:
+        warmup_ratio = float(train_cfg.get("warmup_ratio", 0.0))
+        if not 0.0 <= warmup_ratio < 1.0:
+            raise ValueError("train.warmup_ratio must be in [0, 1)")
+        warmup_iters = min(max_iters - 1, math.ceil(max_iters * warmup_ratio))
+    else:
+        warmup_iters = int(configured_warmup)
+    if warmup_iters < 0 or warmup_iters > max_iters:
+        raise ValueError("train.warmup_iters must be in [0, max_iters]")
+
+    configured_decay = train_cfg.get("lr_decay_iters")
+    lr_decay_iters = max_iters if configured_decay is None else int(configured_decay)
+    if lr_decay_iters < warmup_iters:
+        raise ValueError("train.lr_decay_iters must be >= train.warmup_iters")
+
+    train_cfg["max_iters"] = max_iters
+    train_cfg["warmup_iters"] = warmup_iters
+    train_cfg["lr_decay_iters"] = lr_decay_iters
+    effective_epochs = max_iters * tokens_per_step / train_tokens
+    return {
+        "mode": schedule_mode,
+        "train_tokens": train_tokens,
+        "tokens_per_step": tokens_per_step,
+        "requested_max_epochs": None if max_epochs is None else float(max_epochs),
+        "resolved_max_iters": max_iters,
+        "resolved_warmup_iters": warmup_iters,
+        "resolved_lr_decay_iters": lr_decay_iters,
+        "effective_epochs": effective_epochs,
+    }
+
+
+def load_initial_weights(
+    init_path: Path,
+    model: GPT,
+    expected_model_config: dict[str, Any],
+) -> dict[str, Any]:
+    if not init_path.exists():
+        raise FileNotFoundError(f"initial weights not found: {init_path}")
+    checkpoint = torch.load(
+        init_path,
+        map_location="cpu",
+        mmap=True,
+        weights_only=False,
+    )
+    if not isinstance(checkpoint, dict):
+        raise ValueError(f"initial weights must contain a checkpoint mapping: {init_path}")
+    if "model" not in checkpoint or "config" not in checkpoint:
+        raise KeyError("initial weights must contain model and config")
+    source_cfg = checkpoint["config"]
+    if not isinstance(source_cfg, dict) or not isinstance(source_cfg.get("model"), dict):
+        raise ValueError("initial checkpoint config.model is missing or invalid")
+    source_model_cfg = source_cfg["model"]
+    mismatches = {
+        field: {"source": source_model_cfg.get(field), "target": expected_model_config.get(field)}
+        for field in MODEL_STRUCTURE_FIELDS
+        if source_model_cfg.get(field) != expected_model_config.get(field)
+    }
+    if mismatches:
+        details = ", ".join(
+            f"{field}: source={values['source']!r} target={values['target']!r}"
+            for field, values in mismatches.items()
+        )
+        raise ValueError(f"initial checkpoint model structure mismatch ({details})")
+    model.load_state_dict(checkpoint["model"], strict=True)
+    return {
+        "path": str(init_path),
+        "format": checkpoint.get("format", "ncgpt.training_checkpoint"),
+        "source_iter_num": int(checkpoint.get("iter_num", 0)),
+        "source_created_at": checkpoint.get(
+            "source_checkpoint_created_at", checkpoint.get("created_at")
+        ),
+        "optimizer_loaded": False,
+    }
 
 
 def write_training_state(
@@ -122,7 +242,12 @@ def maybe_resume(
         return 0, float("inf")
     if not resume_path.exists():
         raise FileNotFoundError(f"resume checkpoint not found: {resume_path}")
-    checkpoint = torch.load(resume_path, map_location=device)
+    checkpoint = torch.load(resume_path, map_location=device, weights_only=False)
+    if "optimizer" not in checkpoint:
+        raise KeyError(
+            f"resume checkpoint has no optimizer state: {resume_path}; "
+            "use --init-from to start a new training run from model weights"
+        )
     model.load_state_dict(checkpoint["model"])
     optimizer.load_state_dict(checkpoint["optimizer"])
     return int(checkpoint["iter_num"]), float(checkpoint.get("best_val_loss", float("inf")))
@@ -130,10 +255,15 @@ def maybe_resume(
 
 def main() -> int:
     configure_stdout()
-    parser = argparse.ArgumentParser(description="Train an nc_gpt decoder-only model from mmap token files.")
+    parser = argparse.ArgumentParser(
+        description="Train an nc-GPT decoder-only model from mmap token files."
+    )
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--resume", type=Path, default=None)
+    parser.add_argument("--init-from", type=Path, default=None)
     args = parser.parse_args()
+    if args.resume is not None and args.init_from is not None:
+        parser.error("--resume and --init-from are mutually exclusive")
 
     cfg = build_config(args.config)
     train_cfg = cfg["train"]
@@ -150,6 +280,8 @@ def main() -> int:
     data = DataModule(Path(data_cfg["data_dir"]), model_cfg.block_size, device)
     if model_cfg.vocab_size != data.vocab_size:
         raise ValueError(f"model vocab_size={model_cfg.vocab_size}, data vocab_size={data.vocab_size}")
+    schedule = resolve_training_schedule(train_cfg, data.manifest, model_cfg.block_size)
+    cfg["_resolved_schedule"] = schedule
 
     tokenizer = SentencePieceTokenizer(Path(data_cfg["tokenizer_path"]))
     if tokenizer.vocab_size != model_cfg.vocab_size:
@@ -163,6 +295,24 @@ def main() -> int:
     else:
         model = model.to(device=device)
 
+    out_dir = Path(train_cfg["out_dir"])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    resume_path = args.resume
+    if resume_path is None and args.init_from is None and bool(train_cfg.get("resume", False)):
+        latest = out_dir / "latest.pt"
+        resume_path = latest if latest.exists() else None
+    init_path = args.init_from
+    if resume_path is None and init_path is None and train_cfg.get("init_from"):
+        init_path = Path(train_cfg["init_from"])
+
+    initialization = None
+    if init_path is not None:
+        initialization = load_initial_weights(init_path, model, cfg["model"])
+        print(
+            f"initialized model weights from {init_path} "
+            f"(source_iter={initialization['source_iter_num']}); optimizer reset"
+        )
+
     if bool(train_cfg.get("compile", False)):
         model = torch.compile(model)
 
@@ -172,6 +322,10 @@ def main() -> int:
     print(
         f"batch: micro={train_cfg['batch_size']} grad_accum={train_cfg['gradient_accumulation_steps']} "
         f"tokens/update={train_cfg['batch_size'] * train_cfg['gradient_accumulation_steps'] * model_cfg.block_size:,}"
+    )
+    print(
+        f"schedule: mode={schedule['mode']} max_iters={schedule['resolved_max_iters']:,} "
+        f"effective_epochs={schedule['effective_epochs']:.4f}"
     )
 
     optimizer = configure_optimizer(
@@ -183,16 +337,12 @@ def main() -> int:
         fused=bool(train_cfg.get("fused_adamw", True)),
     )
 
-    out_dir = Path(train_cfg["out_dir"])
-    out_dir.mkdir(parents=True, exist_ok=True)
     save_json(out_dir / "resolved_config.json", cfg)
+    if initialization is not None:
+        save_json(out_dir / "initialization.json", initialization)
     run_started_at = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     run_started_time = time.time()
 
-    resume_path = args.resume
-    if resume_path is None and bool(train_cfg.get("resume", False)):
-        latest = out_dir / "latest.pt"
-        resume_path = latest if latest.exists() else None
     iter_num, best_val_loss = maybe_resume(resume_path, model, optimizer, device)
     if resume_path:
         print(f"resumed from {resume_path} at iter {iter_num}")
@@ -290,6 +440,7 @@ def main() -> int:
 
     elapsed = time.time() - t0
     write_training_state(out_dir, cfg, model_cfg, iter_num, best_val_loss, run_started_at, run_started_time, "completed")
+    data.close()
     print(f"done iter={iter_num} elapsed_seconds={elapsed:.1f} best_val_loss={best_val_loss:.4f}")
     return 0
 

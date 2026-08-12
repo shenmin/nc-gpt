@@ -39,7 +39,10 @@ trained tokenizer artifacts, or model weights.
 | Optimizer-free release and generation acceptance | Done | `releases/ncgpt-1p2b-base/` |
 | Code-only open-source preparation | Done | `LICENSE`, `NOTICE`, license audit |
 | Public model-weight release | Not planned | Code-only release decision |
-| Continued pretraining / style tuning | Not started | Planned |
+| Private CPT data preparation and chat audit | Done | `scripts/prepare_continued_data.py`, `scripts/audit_chat_data.py` |
+| Weights-only CPT initialization and 1.2B CUDA probe | Done | `configs/train_1p2b_cpt_probe.yaml` |
+| Continued pretraining on private fiction | Waiting for data | No private corpus found in the workspace yet |
+| Chat SFT | Not started | Audit first; SFT normalization follows |
 
 ## Project Goals
 
@@ -57,16 +60,23 @@ trained tokenizer artifacts, or model weights.
 configs/
   base_corpus.yaml          # Hugging Face source list and corpus limits
   tokenizer.yaml            # tokenizer sampling and token packing config
+  private_cpt_tokens.yaml   # private continued-pretraining token packing config
   train_1p2b_4090.yaml      # long-run 1.235B GPT training config for RTX 4090
+  train_1p2b_cpt.yaml       # private continued-pretraining config
+  train_1p2b_cpt_probe.yaml # one-step weights-only initialization probe
   train_1p2b_probe.yaml     # one-step 1.235B memory probe, no checkpoint save
   train_smoke.yaml          # tiny end-to-end training test
 ncgpt/
+  chat_audit.py             # content-free chat schema and possible-PII audit
   data.py                   # numpy.memmap token dataloader
   model.py                  # GPT decoder-only model
+  private_data.py           # private text normalization, chunking, and splitting
   tokenizer.py              # SentencePiece wrapper
   utils.py                  # config, optimizer, checkpoint helpers
 scripts/
+  audit_chat_data.py        # audit private chat JSONL without copying message text
   prepare_corpus.py         # stream, clean, deduplicate, split, and compress text
+  prepare_continued_data.py # prepare private fiction/domain text for CPT
   inspect_dataset.py        # inspect Hugging Face dataset fields/configs
   train_tokenizer.py        # sample text and train SentencePiece BPE tokenizer
   pack_tokens.py            # encode JSONL.zst corpus to uint16 token arrays
@@ -78,6 +88,7 @@ scripts/
   sample.py                 # generate text from a checkpoint
 data/
   corpus_full/              # generated compressed JSONL corpus
+  private/                  # generated private corpora, reports, and token files
   tokenizer/                # generated tokenizer and tokenizer sample
   tokens_full/              # generated mmap-ready token files
 checkpoints/                # generated training checkpoints, ignored by git
@@ -215,6 +226,8 @@ The training stack now includes:
 - validation loss evaluation
 - `best.pt` and `latest.pt` checkpoint saves
 - resume from checkpoint
+- weights-only initialization with model-structure validation
+- automatic step calculation from private token count and requested epochs
 - tokenizer-backed sample generation
 
 The 1.2B target config is:
@@ -274,6 +287,36 @@ Resume explicitly:
 
 Checkpoint note: a full 1.2B `latest.pt` or `best.pt` with optimizer state can
 be several GB, so keep enough free disk space before starting the long run.
+
+## Private Continued Pretraining
+
+Personal fiction and other long-form domain text belong in continued pretraining (CPT), while chat records are kept separate for a later SFT pipeline. No private source files were present when this stage was implemented, so real private-data training has not started. Everything under `data/` and `checkpoints/` remains ignored by Git.
+
+The fiction preparation command accepts UTF-8 `.txt`, `.md`, and `.jsonl` files. JSONL rows use the first available field among `text`, `content`, `body`, `document`, and `article` by default; custom dot-separated field names can be passed with `--text-fields`. The pipeline normalizes text, chunks it, performs exact SHA-256 deduplication, creates deterministic train/validation/test splits, writes compressed JSONL, and records a private manifest.
+
+Place source files under `data\private\raw\fiction`, then run:
+
+```powershell
+.\.venv\Scripts\python scripts\prepare_continued_data.py --input data\private\raw\fiction
+.\.venv\Scripts\python scripts\pack_tokens.py --config configs\private_cpt_tokens.yaml --tokenizer data\tokenizer\nc_bpe_64k.model
+.\.venv\Scripts\python scripts\train.py --config configs\train_1p2b_cpt.yaml
+```
+
+`configs/train_1p2b_cpt.yaml` starts from the local optimizer-free base release, resets AdamW, uses a conservative peak learning rate of `1e-5`, and requests two token-equivalent passes over the private training set. Batches use random mmap windows, so this is a token budget rather than a guarantee that every document is visited exactly twice. Once packing has produced a manifest, the trainer converts `max_epochs` into an exact `max_iters` value and saves the resolved schedule. Existing `latest.pt` in the CPT output directory takes precedence for automatic resume.
+
+The weights-only initialization path was accepted on the local RTX 4090 on 2026-08-12: all 1,234,822,656 parameters loaded strictly from base iteration 500000, followed by one 1024-token forward/backward/AdamW step at loss `3.0132`. The measured training-loop time was `0.525 s` (`14.5 s` wall time including process startup and weight loading). Reproduce the no-checkpoint probe with:
+
+```powershell
+.\.venv\Scripts\python scripts\train.py --config configs\train_1p2b_cpt_probe.yaml
+```
+
+Before using private chat logs, run the content-free audit:
+
+```powershell
+.\.venv\Scripts\python scripts\audit_chat_data.py --input path\to\chat.jsonl
+```
+
+The report contains schema counts, role counts, hashes, and heuristic possible-PII counts, but no message text or raw conversation identifiers. This is an audit only, not an SFT conversion. Consent, ownership, third-party privacy review, conversation normalization, train/validation splitting, and assistant-only loss masking are still required before chat fine-tuning.
 
 ## Pretraining Result
 

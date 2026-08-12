@@ -1,0 +1,52 @@
+run_name: ncgpt_1p2b_cpt_probe
+
+data:
+  data_dir: data/tokens_full
+  tokenizer_path: data/tokenizer/nc_bpe_64k.model
+
+model:
+  vocab_size: 65536
+  block_size: 1024
+  n_layer: 40
+  n_head: 24
+  n_embd: 1536
+  dropout: 0.0
+  bias: false
+  gradient_checkpointing: true
+
+train:
+  out_dir: checkpoints/ncgpt_1p2b_cpt_probe
+  init_from: releases/ncgpt-1p2b-base/model.pt
+  device: cuda
+  seed: 20260812
+  dtype: bfloat16
+  param_dtype: bfloat16
+  matmul_precision: high
+  compile: false
+  fused_adamw: true
+  resume: false
+
+  batch_size: 1
+  gradient_accumulation_steps: 1
+  max_iters: 1
+
+  learning_rate: 0.00001
+  min_lr: 0.000001
+  warmup_iters: 0
+  lr_decay_iters: 1
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+
+  log_interval: 1
+  eval_interval: 1
+  eval_iters: 0
+  save_interval: 0
+  sample_interval: 0
+
+sample:
+  prompt: "Hello"
+  max_new_tokens: 16
+  temperature: 0.8
+  top_k: 50

@@ -26,7 +26,10 @@
 | optimizer-free 发布包与生成验收 | 已完成 | `releases/ncgpt-1p2b-base/` |
 | 仅代码开源准备 | 已完成 | `LICENSE`、`NOTICE`、数据许可审计 |
 | 模型权重公开发布 | 不计划 | 仅代码开源决定 |
-| 继续预训练 / 风格训练 | 未开始 | 计划中 |
+| 私有 CPT 数据准备与聊天审计工具 | 已完成 | `scripts/prepare_continued_data.py`、`scripts/audit_chat_data.py` |
+| 仅权重 CPT 初始化与 1.2B CUDA 探针 | 已完成 | `configs/train_1p2b_cpt_probe.yaml` |
+| 私人小说 continued pretraining | 等待数据 | 工作区尚未发现私有语料 |
+| 聊天记录 SFT | 未开始 | 先审计，再实现 SFT 规范化 |
 
 ## 项目目标
 
@@ -42,16 +45,23 @@
 configs/
   base_corpus.yaml          # Hugging Face 数据源和抽取上限
   tokenizer.yaml            # tokenizer 抽样和 token 打包配置
+  private_cpt_tokens.yaml   # 私有 continued-pretraining token 打包配置
   train_1p2b_4090.yaml      # RTX 4090 上的 1.235B 长训配置
+  train_1p2b_cpt.yaml       # 私人小说 continued-pretraining 配置
+  train_1p2b_cpt_probe.yaml # 仅权重初始化的单步探针
   train_1p2b_probe.yaml     # 1.235B 单步显存探针，不保存大 checkpoint
   train_smoke.yaml          # 极小模型端到端训练测试
 ncgpt/
+  chat_audit.py             # 不输出正文的聊天结构与疑似 PII 审计
   data.py                   # numpy.memmap token dataloader
   model.py                  # GPT decoder-only 模型
+  private_data.py           # 私有文本规范化、切块和切分
   tokenizer.py              # SentencePiece 封装
   utils.py                  # 配置、优化器、checkpoint 工具
 scripts/
+  audit_chat_data.py        # 审计私有聊天 JSONL，不复制消息正文
   prepare_corpus.py         # 流式读取、清洗、去重、切分、压缩文本
+  prepare_continued_data.py # 为 CPT 准备私人小说和领域文本
   inspect_dataset.py        # 检查 Hugging Face 数据集字段/config
   train_tokenizer.py        # 抽样并训练 SentencePiece BPE tokenizer
   pack_tokens.py            # 将 JSONL.zst 语料编码为 uint16 token 数组
@@ -63,6 +73,7 @@ scripts/
   sample.py                 # 从 checkpoint 采样生成文本
 data/
   corpus_full/              # 生成的压缩 JSONL 语料
+  private/                  # 生成的私有语料、报告与 token 文件
   tokenizer/                # 生成的 tokenizer 和 tokenizer 训练样本
   tokens_full/              # 生成的 mmap-ready token 文件
 checkpoints/                # 生成的训练 checkpoint，默认忽略
@@ -188,6 +199,8 @@ Smoke test：
 - validation loss 评估
 - `best.pt` 和 `latest.pt` checkpoint 保存
 - checkpoint resume
+- 带模型结构校验的仅权重初始化
+- 按私有训练集 token 数和目标 epoch 自动换算训练步数
 - 使用当前 tokenizer 做采样生成
 
 1.2B 目标配置：
@@ -242,6 +255,36 @@ Smoke test：
 ```
 
 checkpoint 提醒：1.2B 模型带 optimizer state 的 `latest.pt` 或 `best.pt` 会有数 GB，启动长训前需要预留足够磁盘空间。
+
+## 私有语料继续预训练
+
+个人小说和其他长篇领域文本进入 continued pretraining（CPT）；聊天记录单独保留，后续进入 SFT 管线。实现本阶段时，工作区中没有发现任何私有源文件，因此真实的私有数据训练尚未开始。`data/` 和 `checkpoints/` 下的内容仍全部被 Git 忽略。
+
+小说准备命令接受 UTF-8 编码的 `.txt`、`.md` 和 `.jsonl`。JSONL 默认依次查找 `text`、`content`、`body`、`document`、`article` 字段，也可通过 `--text-fields` 指定支持点号路径的自定义字段。管线会规范化文本、切块、执行 SHA-256 精确去重、确定性划分 train/validation/test、写入压缩 JSONL，并生成私有 manifest。
+
+将源文件放入 `data\private\raw\fiction`，然后执行：
+
+```powershell
+.\.venv\Scripts\python scripts\prepare_continued_data.py --input data\private\raw\fiction
+.\.venv\Scripts\python scripts\pack_tokens.py --config configs\private_cpt_tokens.yaml --tokenizer data\tokenizer\nc_bpe_64k.model
+.\.venv\Scripts\python scripts\train.py --config configs\train_1p2b_cpt.yaml
+```
+
+`configs/train_1p2b_cpt.yaml` 从本地不含 optimizer 的基础发布版权重开始，重新初始化 AdamW，采用较保守的 `1e-5` 峰值学习率，并默认请求相当于私有训练集 2 倍 token 数的训练预算。batch 来自随机 mmap 窗口，因此这不是每篇文档恰好遍历两次的保证。token 打包完成后，训练器会将 `max_epochs` 自动换算为准确的 `max_iters`，并保存解析后的 schedule。CPT 输出目录中如果已有 `latest.pt`，自动恢复优先于重新加载基础版权重。
+
+仅权重初始化已于 2026-08-12 在本机 RTX 4090 上验收通过：从基础模型 iter 500000 严格加载全部 1,234,822,656 个参数，然后完成一个 1024-token 的 forward、backward 和 AdamW step，loss 为 `3.0132`。训练循环计时为 `0.525 秒`；包含进程启动和权重加载的 wall time 为 `14.5 秒`。以下探针不会保存大 checkpoint：
+
+```powershell
+.\.venv\Scripts\python scripts\train.py --config configs\train_1p2b_cpt_probe.yaml
+```
+
+使用私有聊天记录前，先执行不输出正文的审计：
+
+```powershell
+.\.venv\Scripts\python scripts\audit_chat_data.py --input path\to\chat.jsonl
+```
+
+报告只包含 schema 计数、role 计数、哈希和启发式疑似 PII 数量，不包含消息正文或原始 conversation ID。这一步只是审计，不是 SFT 转换；聊天微调前仍需确认授权和所有权、检查第三方隐私、规范化对话、划分 train/validation，并实现只对 assistant 回复计算 loss 的 masking。
 
 ## 基础预训练结果
 

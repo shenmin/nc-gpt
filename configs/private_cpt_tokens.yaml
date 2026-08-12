@@ -1,0 +1,14 @@
+corpus_dir: data/private/cpt_corpus
+output_dir: data/tokenizer
+
+tokenizer:
+  model_prefix: nc_bpe_64k
+  special_eot: <|endoftext|>
+
+packing:
+  output_dir: data/private/cpt_tokens
+  dtype: uint16
+  splits:
+    - train
+    - val
+    - test
