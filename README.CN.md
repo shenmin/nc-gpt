@@ -2,23 +2,15 @@
 
 [English README](README.md)
 
-`nc-GPT` 是一个面向本地单卡训练的 GPT 风格语言模型项目，当前硬件目标是
-NVIDIA RTX 4090 24GB 显存。项目从可复现的数据准备开始，已经完成 tokenizer
-训练、token 打包，并已经搭建好基础 GPT 预训练工程。
+`nc-GPT` 是一个面向本地单卡训练的 GPT 风格语言模型项目，当前硬件目标是 NVIDIA RTX 4090 24GB 显存。项目从可复现的数据准备开始，已经完成 tokenizer 训练、token 打包，并已经搭建好基础 GPT 预训练工程。
 
-当前目标不是直接复刻聊天助手，而是先搭建一个干净、可检查、可继续扩展的中英
-双语基础模型训练管线。基础模型完成后，再进入个人小说、领域文本和风格数据的
-继续训练阶段。
+当前目标不是直接复刻聊天助手，而是先搭建一个干净、可检查、可继续扩展的中英双语基础模型训练管线。基础模型完成后，再进入个人小说、领域文本和风格数据的继续训练阶段。
 
 ## 发布边界
 
-这个 Git 仓库是**仅代码的开源发布**。源代码和文档使用 Apache-2.0；训练语料、
-打包 token、训练得到的 tokenizer 文件、checkpoint、运行日志和模型权重均不进入 Git。
+这个 Git 仓库是**仅代码的开源发布**。源代码和文档使用 Apache-2.0；训练语料、打包 token、训练得到的 tokenizer 文件、checkpoint、运行日志和模型权重均不进入 Git。
 
-`ncgpt-1p2b-base` 权重不计划公开。由于 OpenCSG 与 Ultra-FineWeb 许可链仍未
-解决，项目所有者决定长期采用仅代码开源。具体决策记录和数据版本见
-[DATA_LICENSE_AUDIT.CN.md](DATA_LICENSE_AUDIT.CN.md)。代码许可证不授予任何
-数据集、训练所得 tokenizer 或模型权重权利。
+`ncgpt-1p2b-base` 权重不计划公开。由于 OpenCSG 与 Ultra-FineWeb 许可链仍未解决，项目所有者决定长期采用仅代码开源。具体决策记录和数据版本见 [DATA_LICENSE_AUDIT.CN.md](DATA_LICENSE_AUDIT.CN.md)。代码许可证不授予任何数据集、训练所得 tokenizer 或模型权重权利。
 
 ## 当前状态
 
@@ -91,15 +83,11 @@ releases/                   # 本地发布包；大型 .pt 权重默认不进入
 - `HuggingFaceFW/fineweb`
 - `wikimedia/wikipedia` 中文和英文 dump
 
-管线会在每条 JSONL 记录中保留 provenance 字段，包括 source、dataset、固定的
-dataset revision、config、lang、license note、doc_hash 和 text。
+管线会在每条 JSONL 记录中保留 provenance 字段，包括 source、dataset、固定的 dataset revision、config、lang、license note、doc_hash 和 text。
 
-重要说明：本仓库只保存脚本和本地生成的 metadata，不授予上游数据集的再分发权利。
-发布数据、模型权重或商业使用前，需要逐一确认上游数据集许可和条款。
+重要说明：本仓库只保存脚本和本地生成的 metadata，不授予上游数据集的再分发权利。发布数据、模型权重或商业使用前，需要逐一确认上游数据集许可和条款。
 
-已完成语料实际使用的 Hugging Face revision 现已固定在
-`configs/base_corpus.yaml`。逐来源发布审计见
-[DATA_LICENSE_AUDIT.CN.md](DATA_LICENSE_AUDIT.CN.md)。
+已完成语料实际使用的 Hugging Face revision 现已固定在 `configs/base_corpus.yaml`。逐来源发布审计见 [DATA_LICENSE_AUDIT.CN.md](DATA_LICENSE_AUDIT.CN.md)。
 
 ## 已完成的基础语料规模
 
@@ -130,15 +118,13 @@ Tokenizer manifest：`data/tokenizer/nc_bpe_64k.meta.json`
 | byte fallback | 已启用 |
 | token dtype | `uint16` |
 
-tokenizer 使用从完整语料中平衡抽取的 1.80 GB 样本训练。已用真实中文语料做
-encode/decode round-trip 检查，结果正常。
+tokenizer 使用从完整语料中平衡抽取的 1.80 GB 样本训练。已用真实中文语料做 encode/decode round-trip 检查，结果正常。
 
 ## 打包后的 token 规模
 
 Token manifest：`data/tokens_full/manifest.json`
 
-从训练规模上说，当前基础预训练数据是 340 亿 token 级别：训练集约 343 亿 tokens，
-包含验证集和测试集后合计约 345 亿 tokens。
+从训练规模上说，当前基础预训练数据是 340 亿 token 级别：训练集约 343 亿 tokens，包含验证集和测试集后合计约 345 亿 tokens。
 
 | Split | 文档数 | Token 数 | 文件大小 |
 | --- | ---: | ---: | ---: |
@@ -157,11 +143,9 @@ cd path\to\nc_gpt
 .\.venv\Scripts\python -m pip install -r requirements.txt
 ```
 
-当前本地环境已经验证：PyTorch `2.11.0+cu128`，CUDA 可用，并能识别
-`NVIDIA GeForce RTX 4090`。
+当前本地环境已经验证：PyTorch `2.11.0+cu128`，CUDA 可用，并能识别 `NVIDIA GeForce RTX 4090`。
 
-脚本会将 Hugging Face 缓存固定到当前工作区的 `.hf_cache/`，避免大规模下载占用
-系统盘。
+脚本会将 Hugging Face 缓存固定到当前工作区的 `.hf_cache/`，避免大规模下载占用系统盘。
 
 ## 复现数据准备
 
@@ -228,8 +212,7 @@ Smoke test：
 .\.venv\Scripts\python scripts\inspect_model.py --config configs\train_1p2b_4090.yaml
 ```
 
-当前估算中，1.2B 配置的参数、梯度和 AdamW 状态常驻显存约 9.2 GiB；这不包含
-激活、CUDA workspace 和显存碎片。
+当前估算中，1.2B 配置的参数、梯度和 AdamW 状态常驻显存约 9.2 GiB；这不包含激活、CUDA workspace 和显存碎片。
 
 运行极小模型端到端 smoke test：
 
@@ -244,8 +227,7 @@ Smoke test：
 .\.venv\Scripts\python scripts\train.py --config configs\train_1p2b_probe.yaml
 ```
 
-该探针已经在本机 RTX 4090 上成功跑过一个真实的 1024-token microbatch，包括
-forward、backward 和 AdamW step，并且不保存大 checkpoint。
+该探针已经在本机 RTX 4090 上成功跑过一个真实的 1024-token microbatch，包括 forward、backward 和 AdamW step，并且不保存大 checkpoint。
 
 启动 1.2B 长训：
 
@@ -259,13 +241,11 @@ forward、backward 和 AdamW step，并且不保存大 checkpoint。
 .\.venv\Scripts\python scripts\train.py --config configs\train_1p2b_4090.yaml --resume checkpoints\ncgpt_1p2b_4090\latest.pt
 ```
 
-checkpoint 提醒：1.2B 模型带 optimizer state 的 `latest.pt` 或 `best.pt` 会有数 GB，
-启动长训前需要预留足够磁盘空间。
+checkpoint 提醒：1.2B 模型带 optimizer state 的 `latest.pt` 或 `best.pt` 会有数 GB，启动长训前需要预留足够磁盘空间。
 
 ## 基础预训练结果
 
-第一次 1.2B 基础预训练已于 `2026-08-12T18:59:47+0800` 正常完成，共运行
-500000 个 optimizer steps，处理 32,768,000,000 个训练 tokens。
+第一次 1.2B 基础预训练已于 `2026-08-12T18:59:47+0800` 正常完成，共运行 500000 个 optimizer steps，处理 32,768,000,000 个训练 tokens。
 
 | 字段 | 值 |
 | --- | --- |
@@ -285,21 +265,14 @@ checkpoint 提醒：1.2B 模型带 optimizer state 的 `latest.pt` 或 `best.pt`
 
 ### 固定 checkpoint 评估
 
-训练完成后，`best.pt` 和 `latest.pt` 使用相同的 1000 个固定验证窗口重新评估。
-每个窗口为 1024 tokens，因此每个 checkpoint 的验证量为 1,024,000 tokens。
-checkpoint 只根据验证集选择，随后仅对胜者执行一次独立的 1,024,000-token 测试集
-评估。固定窗口位置、逐窗口 loss 和完整统计保存在
-`reports/pretrain_final_eval.json`。
+训练完成后，`best.pt` 和 `latest.pt` 使用相同的 1000 个固定验证窗口重新评估。每个窗口为 1024 tokens，因此每个 checkpoint 的验证量为 1,024,000 tokens。checkpoint 只根据验证集选择，随后仅对胜者执行一次独立的 1,024,000-token 测试集评估。固定窗口位置、逐窗口 loss 和完整统计保存在 `reports/pretrain_final_eval.json`。
 
 | checkpoint | iter | 固定验证 loss | perplexity | 95% CI |
 | --- | ---: | ---: | ---: | --- |
 | `best.pt` | 439000 | 3.038289 | 20.869 | `[2.997992, 3.078585]` |
 | `latest.pt` | 500000 | **3.037422** | **20.851** | `[2.997117, 3.077728]` |
 
-在逐窗口成对比较中，`best - latest` 的平均 loss 差为 `+0.000866`，95% CI 为
-`[+0.000518, +0.001215]`。因此差异虽小，但 `latest.pt` 在这组固定验证窗口上具有
-一致优势，项目后续应使用 `latest.pt` 作为基础模型。`latest.pt` 的独立测试集 loss
-为 `3.044250`，perplexity 为 `20.994`，95% CI 为 `[3.002792, 3.085708]`。
+在逐窗口成对比较中，`best - latest` 的平均 loss 差为 `+0.000866`，95% CI 为 `[+0.000518, +0.001215]`。因此差异虽小，但 `latest.pt` 在这组固定验证窗口上具有一致优势，项目后续应使用 `latest.pt` 作为基础模型。`latest.pt` 的独立测试集 loss 为 `3.044250`，perplexity 为 `20.994`，95% CI 为 `[3.002792, 3.085708]`。
 
 复现评估：
 
@@ -311,15 +284,11 @@ checkpoint 只根据验证集选择，随后仅对胜者执行一次独立的 1,
   --seed 20260812 --output reports\pretrain_final_eval.json
 ```
 
-训练期间记录的 `2.7991593` 是在反复执行的 50-window 随机验证中观察到的最小值，
-不适合直接与其他随机窗口上的单次结果比较。固定评估消除了 checkpoint 之间的窗口
-差异，并以验证集选择、测试集确认的方式给出最终 checkpoint 结论。
+训练期间记录的 `2.7991593` 是在反复执行的 50-window 随机验证中观察到的最小值，不适合直接与其他随机窗口上的单次结果比较。固定评估消除了 checkpoint 之间的窗口差异，并以验证集选择、测试集确认的方式给出最终 checkpoint 结论。
 
 ### 发布版权重与生成验收
 
-最终 `latest.pt` 已导出为 `releases/ncgpt-1p2b-base/model.pt`。发布文件只包含模型
-state dict、配置和训练元数据，不包含 AdamW optimizer state；文件从 7,409,258,467
-字节缩小到 2,469,746,770 字节（2.300 GiB），减少 `66.67%`。
+最终 `latest.pt` 已导出为 `releases/ncgpt-1p2b-base/model.pt`。发布文件只包含模型 state dict、配置和训练元数据，不包含 AdamW optimizer state；文件从 7,409,258,467 字节缩小到 2,469,746,770 字节（2.300 GiB），减少 `66.67%`。
 
 | 项目 | 结果 |
 | --- | --- |
@@ -345,9 +314,7 @@ state dict、配置和训练元数据，不包含 AdamW optimizer state；文件
   --max-new-tokens 160 --temperature 0.8 --top-k 200
 ```
 
-发布包的文件说明、推理命令、评估结果和已知限制见
-`releases/ncgpt-1p2b-base/README.md`。当前验收证明发布文件完整且可独立加载，不代表
-模型已经完成 SFT 或达到成品写作质量。
+发布包的文件说明、推理命令、评估结果和已知限制见 `releases/ncgpt-1p2b-base/README.md`。当前验收证明发布文件完整且可独立加载，不代表模型已经完成 SFT 或达到成品写作质量。
 
 | 分段 | PID | 启动时间 | 最后状态更新时间 | 最后 iter | 有效运行时间 | stdout 日志 |
 | --- | ---: | --- | --- | ---: | ---: | --- |
@@ -359,42 +326,24 @@ state dict、配置和训练元数据，不包含 AdamW optimizer state；文件
 | 6 | `34328` | `2026-08-04T12:07:23+0800` | `2026-08-11T12:01:52+0800` | 488000 | `604,458.520 秒` | `logs/train_1p2b_20260804_120708.out.log` |
 | 7 | `2444` | `2026-08-11T20:03:15+0800` | `2026-08-12T18:59:47+0800` | 500000 | `82,592.597 秒` | `logs/train_1p2b_20260811_200300.out.log` |
 
-分段 1 在 iter `203850` 后被打断，随后从 iter `203000` 的断点恢复。分段 2
-在 iter `275550` 后发生 CUDA illegal-memory-access 错误；当时另一个 GPU 训练任务
-启动，并伴随 NVIDIA 驱动错误。分段 3 已从完整的 iter `275000` 断点恢复，因此
-最多会重新计算分段 2 的 550 个 optimizer steps。
+分段 1 在 iter `203850` 后被打断，随后从 iter `203000` 的断点恢复。分段 2 在 iter `275550` 后发生 CUDA illegal-memory-access 错误；当时另一个 GPU 训练任务启动，并伴随 NVIDIA 驱动错误。分段 3 已从完整的 iter `275000` 断点恢复，因此最多会重新计算分段 2 的 550 个 optimizer steps。
 
-分段 3 为释放 GPU 而按用户要求主动暂停。最近完整 checkpoint 是 iter `283000`，
-下次恢复时最多会重新计算 420 个 optimizer steps。其他 GPU 任务完成后，分段 4
-已经从该断点恢复。
+分段 3 为释放 GPU 而按用户要求主动暂停。最近完整 checkpoint 是 iter `283000`，下次恢复时最多会重新计算 420 个 optimizer steps。其他 GPU 任务完成后，分段 4 已经从该断点恢复。
 
-分段 4 因计划断电而按用户要求主动暂停。下一个 iter `391000` 自动保存点未能在
-指定的半小时窗口内完成，因此下次将从完整的 iter `390000` checkpoint 恢复，
-最多重新计算 970 个 optimizer steps。
-电力恢复后，分段 5 从该 checkpoint 继续训练，随后在 iter `406290` 附近的
-backward 阶段因 CUDA 显存不足退出。最近完整 checkpoint 是 iter `406000`；未发现
-同时发生的 NVIDIA 驱动重置事件。GPU 再次可用后，分段 6 已从该 checkpoint 恢复，
-最多重新计算分段 5 的 290 个 optimizer steps。分段 6 已按用户要求在 iter
-`488000` 的自动 checkpoint 完整写入后主动暂停；下次可从该断点直接恢复，无需
-重新计算已完成的 optimizer steps。当前完成度为 `97.6%`，剩余 12000 步，即
-786,432,000 个训练 tokens。GPU 再次可用后，分段 7 从该断点继续训练，并在
-iter `500000` 正常完成。最终 `latest.pt` 已完整保存，stderr 为空。
+分段 4 因计划断电而按用户要求主动暂停。下一个 iter `391000` 自动保存点未能在指定的半小时窗口内完成，因此下次将从完整的 iter `390000` checkpoint 恢复，最多重新计算 970 个 optimizer steps。
 
-`training_state.json` 记录最终 iter、已训练 tokens、完成时间和最后一个进程分段的
-耗时。累计有效训练时间是上表全部七个分段之和；日历跨度包含暂停和中断时间。
+电力恢复后，分段 5 从该 checkpoint 继续训练，随后在 iter `406290` 附近的 backward 阶段因 CUDA 显存不足退出。最近完整 checkpoint 是 iter `406000`；未发现同时发生的 NVIDIA 驱动重置事件。GPU 再次可用后，分段 6 已从该 checkpoint 恢复，最多重新计算分段 5 的 290 个 optimizer steps。分段 6 已按用户要求在 iter `488000` 的自动 checkpoint 完整写入后主动暂停；下次可从该断点直接恢复，无需重新计算已完成的 optimizer steps。当前完成度为 `97.6%`，剩余 12000 步，即 786,432,000 个训练 tokens。GPU 再次可用后，分段 7 从该断点继续训练，并在 iter `500000` 正常完成。最终 `latest.pt` 已完整保存，stderr 为空。
+
+`training_state.json` 记录最终 iter、已训练 tokens、完成时间和最后一个进程分段的耗时。累计有效训练时间是上表全部七个分段之和；日历跨度包含暂停和中断时间。
 
 ## 贡献与安全
 
-贡献流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请按
-[SECURITY.md](SECURITY.md) 私下报告，不要创建公开 issue。
+贡献流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告，不要创建公开 issue。
 
 ## 许可证
 
-仓库源代码和文档使用 [Apache License 2.0](LICENSE)。归属信息见
-[NOTICE](NOTICE) 和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。该许可证
-不适用于训练数据、生成语料、token 数组、checkpoint 或模型权重。
+仓库源代码和文档使用 [Apache License 2.0](LICENSE)。归属信息见 [NOTICE](NOTICE) 和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。该许可证不适用于训练数据、生成语料、token 数组、checkpoint 或模型权重。
 
 ## 维护约定
 
-本项目处于本地持续开发状态。每完成一个阶段，都应同步更新 `README.md` 和
-`README.CN.md`，让仓库始终准确反映当前项目状态。
+本项目处于本地持续开发状态。每完成一个阶段，都应同步更新 `README.md` 和 `README.CN.md`，让仓库始终准确反映当前项目状态。
