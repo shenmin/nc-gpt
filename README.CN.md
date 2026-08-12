@@ -1,8 +1,8 @@
-# nc_gpt
+# nc-GPT
 
 [English README](README.md)
 
-`nc_gpt` 是一个面向本地单卡训练的 GPT 风格语言模型项目，当前硬件目标是
+`nc-GPT` 是一个面向本地单卡训练的 GPT 风格语言模型项目，当前硬件目标是
 NVIDIA RTX 4090 24GB 显存。项目从可复现的数据准备开始，已经完成 tokenizer
 训练、token 打包，并已经搭建好基础 GPT 预训练工程。
 

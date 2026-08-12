@@ -1,8 +1,8 @@
-# nc_gpt
+# nc-GPT
 
 [中文说明](README.CN.md)
 
-`nc_gpt` is a local GPT-style language model training project built around a
+`nc-GPT` is a local GPT-style language model training project built around a
 single consumer GPU, currently an NVIDIA RTX 4090 with 24 GB VRAM. The project
 starts from reproducible data preparation, then tokenizer training, token
 packing, and now includes a working GPT pretraining stack.
