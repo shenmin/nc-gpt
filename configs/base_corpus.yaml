@@ -1,0 +1,97 @@
+output_dir: data/corpus
+seed: 20260629
+
+splits:
+  train: 0.995
+  val: 0.004
+  test: 0.001
+
+cleaning:
+  min_chars: 400
+  max_chars: 200000
+  max_url_ratio: 0.08
+  max_repeated_line_ratio: 0.35
+  min_alpha_or_cjk_ratio: 0.25
+
+defaults:
+  split: train
+  text_field: text
+  id_field: null
+  min_score: null
+  min_int_score: null
+  streaming: true
+  trust_remote_code: false
+  max_docs: null
+  max_output_bytes: null
+  enabled: true
+
+profiles:
+  smoke:
+    max_docs_per_source: 50
+    max_output_bytes_per_source: 5000000
+  pilot:
+    max_docs_per_source: 20000
+    max_output_bytes_per_source: 2000000000
+  full:
+    max_docs_per_source: null
+    max_output_bytes_per_source: null
+
+sources:
+  - name: fineweb_edu_chinese_v21
+    dataset: opencsg/Fineweb-Edu-Chinese-V2.1
+    revision: a5b574efa48beb3a8f6887ef0b093becf004328b
+    lang: zh
+    license: OpenCSG Community License / dataset card metadata
+    quality_note: Prefer high-score educational Chinese web text.
+    max_docs: null
+    max_output_bytes: 65000000000
+
+  - name: ultra_fineweb_zh
+    dataset: openbmb/Ultra-FineWeb
+    revision: 7ddd4170ce03e0afbd7d9b80d4bc0b8eebf877e4
+    split: zh
+    lang: zh
+    license: Apache-2.0 metadata; verify upstream source terms before redistribution
+    quality_note: High-quality Chinese web subset if the dataset exposes language/config filters.
+    max_docs: null
+    max_output_bytes: 25000000000
+
+  - name: fineweb_edu_en
+    dataset: HuggingFaceFW/fineweb-edu
+    revision: 87f09149ef4734204d70ed1d046ddc9ca3f2b8f9
+    lang: en
+    license: ODC-By 1.0 / Common Crawl terms
+    quality_note: Modern English educational web text.
+    min_int_score: 3
+    max_docs: null
+    max_output_bytes: 35000000000
+
+  - name: fineweb_en
+    dataset: HuggingFaceFW/fineweb
+    revision: 9bb295ddab0e05d785b879661af7260fed5140fc
+    config: sample-10BT
+    lang: en
+    license: ODC-By 1.0 / Common Crawl terms
+    quality_note: General English web text sample.
+    max_docs: null
+    max_output_bytes: 20000000000
+
+  - name: wikipedia_zh
+    dataset: wikimedia/wikipedia
+    revision: b04c8d1ceb2f5cd4588862100d08de323dccfbaa
+    config: 20231101.zh
+    lang: zh
+    license: CC BY-SA / GFDL
+    quality_note: Chinese encyclopedia text.
+    max_docs: null
+    max_output_bytes: 8000000000
+
+  - name: wikipedia_en
+    dataset: wikimedia/wikipedia
+    revision: b04c8d1ceb2f5cd4588862100d08de323dccfbaa
+    config: 20231101.en
+    lang: en
+    license: CC BY-SA / GFDL
+    quality_note: English encyclopedia text.
+    max_docs: null
+    max_output_bytes: 12000000000

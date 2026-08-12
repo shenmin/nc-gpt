@@ -1,0 +1,34 @@
+corpus_dir: data/corpus_full
+output_dir: data/tokenizer
+sample_path: data/tokenizer/tokenizer_train.txt
+seed: 20260630
+
+tokenizer:
+  model_prefix: nc_bpe_64k
+  vocab_size: 65536
+  model_type: bpe
+  character_coverage: 0.99995
+  input_sentence_size: 5000000
+  shuffle_input_sentence: true
+  special_eot: <|endoftext|>
+
+sample:
+  split: train
+  min_chars: 200
+  max_chars: 20000
+  max_total_bytes: 1800000000
+  source_bytes:
+    fineweb_edu_chinese_v21: 650000000
+    ultra_fineweb_zh: 300000000
+    fineweb_edu_en: 450000000
+    fineweb_en: 200000000
+    wikipedia_zh: 80000000
+    wikipedia_en: 120000000
+
+packing:
+  output_dir: data/tokens_full
+  dtype: uint16
+  splits:
+    - train
+    - val
+    - test

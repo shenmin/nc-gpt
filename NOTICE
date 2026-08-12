@@ -1,0 +1,10 @@
+nc_gpt
+Copyright 2026 nc_gpt contributors
+
+This product includes implementation ideas and conventions inspired by
+nanoGPT, Copyright 2022 Andrej Karpathy, licensed under the MIT License.
+See THIRD_PARTY_NOTICES.md for details.
+
+The Apache License 2.0 in LICENSE applies only to this repository's source
+code and documentation. It does not grant rights to training datasets,
+generated corpora, model checkpoints, or model weights.

@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "validated_at": "2026-08-12T19:24:12+0800",
+  "status": "passed",
+  "release_dir": "releases\\ncgpt-1p2b-base",
+  "model_path": "releases\\ncgpt-1p2b-base\\model.pt",
+  "optimizer_absent": true,
+  "sha256_verified": true,
+  "checkpoint_top_level_keys": [
+    "best_val_loss_observed_during_training",
+    "config",
+    "exported_at",
+    "format",
+    "iter_num",
+    "model",
+    "source_checkpoint_created_at",
+    "training_tokens"
+  ],
+  "iter_num": 500000,
+  "parameters": 1234822656,
+  "parameter_dtype": "torch.bfloat16",
+  "device": "cuda",
+  "device_name": "NVIDIA GeForce RTX 4090",
+  "load_seconds": 12.927003400051035,
+  "generation_config": {
+    "max_new_tokens": 160,
+    "temperature": 0.8,
+    "top_k": 200
+  },
+  "generations": [
+    {
+      "language": "zh",
+      "seed": 20260813,
+      "prompt": "在遥远的未来，人类第一次在月球背面发现了一座城市。",
+      "prompt_tokens": 13,
+      "generated_tokens": 160,
+      "elapsed_seconds": 2.527393600088544,
+      "tokens_per_second": 63.30632474276844,
+      "continuation": "\n他们发现了一座城市的存在，1000000年后，他们试图把房子搬进城。\n一个男人走了进去，他看到什么？\n他看到一个男人，一个男人，一个男人，他突然从外面回来了。\n他看到什么？\n他看到一个家伙，一个家伙，一个家伙，一个家伙，他突然从外面回来了，一个老人，一个老人，一个老人。\n他看到什么？\n他看到一个老人，一个老人，一个老人，他突然从外面回来了，一个老人，一个老人，他突然从外面回来了，一个老人，一个老人。\n他看到什么？\n他看到一个老人，一个老人，一个老人，他突然从外面回来了，一个老人，一个老人，一个老人",
+      "full_text": "在遥远的未来，人类第一次在月球背面发现了一座城市。\n他们发现了一座城市的存在，1000000年后，他们试图把房子搬进城。\n一个男人走了进去，他看到什么？\n他看到一个男人，一个男人，一个男人，他突然从外面回来了。\n他看到什么？\n他看到一个家伙，一个家伙，一个家伙，一个家伙，他突然从外面回来了，一个老人，一个老人，一个老人。\n他看到什么？\n他看到一个老人，一个老人，一个老人，他突然从外面回来了，一个老人，一个老人，他突然从外面回来了，一个老人，一个老人。\n他看到什么？\n他看到一个老人，一个老人，一个老人，他突然从外面回来了，一个老人，一个老人，一个老人",
+      "validation": {
+        "passed": true,
+        "checks": {
+          "nonempty": true,
+          "expected_token_count": true,
+          "language_signal": true,
+          "not_fully_collapsed": true
+        },
+        "cjk_characters": 201,
+        "english_words": 0,
+        "unique_token_ratio": 0.2
+      }
+    },
+    {
+      "language": "en",
+      "seed": 20260814,
+      "prompt": "In the distant future, humanity discovered a silent city on the far side of the Moon.",
+      "prompt_tokens": 18,
+      "generated_tokens": 160,
+      "elapsed_seconds": 2.2100653999950737,
+      "tokens_per_second": 72.39604764653419,
+      "continuation": "It was the site from which the first Earth-orbiting computer was built.\nThe computer was built in 1963 at a conference held in a small office building on the Moon, south of the White House. It was connected to a remote radio station which broadcast an interplanetary radio message every twenty minutes. At that time, there were no telephones in space.\nIn that time, all of the worlds in the solar system had become accessible. The world on the far side of the Moon had been reached by the Apollo 11 and 12 missions. The first instrument sent to the Moon was the radio telescope, which continued to be used until the late 1970s, when a new type of radio telescope was invented.\nThe first step",
+      "full_text": "In the distant future, humanity discovered a silent city on the far side of the Moon. It was the site from which the first Earth-orbiting computer was built.\nThe computer was built in 1963 at a conference held in a small office building on the Moon, south of the White House. It was connected to a remote radio station which broadcast an interplanetary radio message every twenty minutes. At that time, there were no telephones in space.\nIn that time, all of the worlds in the solar system had become accessible. The world on the far side of the Moon had been reached by the Apollo 11 and 12 missions. The first instrument sent to the Moon was the radio telescope, which continued to be used until the late 1970s, when a new type of radio telescope was invented.\nThe first step",
+      "validation": {
+        "passed": true,
+        "checks": {
+          "nonempty": true,
+          "expected_token_count": true,
+          "language_signal": true,
+          "not_fully_collapsed": true
+        },
+        "cjk_characters": 0,
+        "english_words": 124,
+        "unique_token_ratio": 0.5875
+      }
+    }
+  ]
+}

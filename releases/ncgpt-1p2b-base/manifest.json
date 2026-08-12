@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "release_name": "ncgpt-1p2b-base",
+  "format": "ncgpt.release.v1",
+  "exported_at": "2026-08-12T19:23:18+0800",
+  "source_checkpoint": {
+    "path": "checkpoints\\ncgpt_1p2b_4090\\latest.pt",
+    "bytes": 7409258467,
+    "sha256": "8c63aacd3c3436868462279b6c5dfb3a03ba35549f33b2585d1f08b0f4023203",
+    "iter_num": 500000,
+    "created_at": "2026-08-12T18:59:36+0800"
+  },
+  "optimizer_included": false,
+  "parameters": 1234822656,
+  "training_tokens": 32768000000,
+  "context_length": 1024,
+  "vocab_size": 65536,
+  "state_dict_tensor_count": 244,
+  "state_dict_tensor_dtypes": {
+    "torch.bfloat16": 244
+  },
+  "artifacts": {
+    "model": {
+      "path": "model.pt",
+      "bytes": 2469746770,
+      "sha256": "4db617c359ad345634eb5e910b4cc58397d2e5a19741041471b54e76450bcfb0"
+    },
+    "config": {
+      "path": "config.json",
+      "bytes": 1258,
+      "sha256": "f630bc649e6a9d6a7c8fba88420e595e8ab341662ebb80ec0ffef870d0c37a1a"
+    },
+    "tokenizer": {
+      "path": "tokenizer.model",
+      "bytes": 1040119,
+      "sha256": "3bccead73016ff6080c2265580b165c69bc87caf0ee92fb131ad9dcedb52be75"
+    },
+    "tokenizer_vocab": {
+      "path": "tokenizer.vocab",
+      "bytes": 1027035,
+      "sha256": "c3a978c8e88f124ba8accf4c670c84d74bceebbbfb69900f07aadee6dbb24e4b"
+    }
+  }
+}
