@@ -11,12 +11,17 @@ data. It is an engineering compliance record, not legal advice.
 | --- | --- | --- |
 | Source code and documentation | GO | Released separately under Apache-2.0 |
 | Raw or processed training corpus | DO NOT DISTRIBUTE | Upstream data rights are not transferred by this repository |
-| Trained tokenizer artifacts | HOLD | The tokenizer was fitted on the reviewed corpus |
-| Token arrays and training checkpoints | HOLD | They are generated from the reviewed corpus |
-| Base-model weights | HOLD | OpenCSG and Ultra-FineWeb terms are not yet sufficiently resolved |
+| Trained tokenizer artifacts | DO NOT DISTRIBUTE | The tokenizer was fitted on the reviewed corpus |
+| Token arrays and training checkpoints | DO NOT DISTRIBUTE | They are generated from the reviewed corpus |
+| Base-model weights | DO NOT DISTRIBUTE | The project owner chose a code-only release |
 
 No tokenizer or model-weight license has been assigned. The source-code
 license in `LICENSE` does not apply to either artifact.
+
+On 2026-08-12, the project owner decided not to pursue upstream permissions
+and not to distribute the tokenizer, checkpoints, or weights. The contact
+templates below are retained only as an audit trail in case that decision is
+revisited. No outreach is required for the current code-only release.
 
 ## Direct Training Sources
 
@@ -44,8 +49,8 @@ permission for commercial use. The linked agreement is written primarily in
 terms of an "OpenCSG model" and derivatives of that model, leaving an
 important ambiguity for weights independently trained from the dataset.
 
-Written confirmation is required from `lorraineg@opencsg.com`. It should
-answer all of the following:
+Written confirmation from `lorraineg@opencsg.com` would be required before any
+future reconsideration. It would need to answer all of the following:
 
 1. Does the OpenCSG Community License apply to independently trained model
    weights that used this dataset but did not initialize from an OpenCSG model?
@@ -104,7 +109,7 @@ ChineseWebText, TeleChat, and CCI3.
 | TeleChat | Apache-2.0 metadata coexists with a TeleChat community agreement and commercial approval process |
 | CCI3 | Requires a separate dataset user agreement |
 
-Open an issue in the
+Any future reconsideration would also require an issue in the
 [Ultra-FineWeb Hugging Face community](https://huggingface.co/datasets/openbmb/Ultra-FineWeb/discussions)
 and request a source-by-source license matrix plus a release interpretation.
 
@@ -132,9 +137,10 @@ An Apache-2.0 label on the aggregate dataset does not by itself erase upstream
 contractual or attribution requirements. A disclaimer in the model card also
 does not create missing redistribution rights.
 
-## Acceptance Criteria For Weight Release
+## Criteria For Any Future Reconsideration
 
-Weight publication can move from HOLD to GO only after:
+The current decision must remain DO NOT DISTRIBUTE unless all of the following
+are completed:
 
 1. Every direct source and every Ultra-FineWeb upstream source has an immutable
    source/version record and archived license or terms.

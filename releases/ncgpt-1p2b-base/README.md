@@ -4,12 +4,12 @@
 parameter bilingual base model trained by this project. It is a raw causal
 language model, not an instruction-tuned chat model.
 
-> **Publication hold:** this directory documents a locally validated release
+> **Not for publication:** this directory documents a locally validated release
 > candidate. `model.pt`, `tokenizer.model`, and `tokenizer.vocab` are excluded
 > from the public Git repository. Neither the trained tokenizer nor model
-> weights are currently licensed or publicly distributed. Publication is
-> waiting for the upstream data-license review recorded in
-> `../../DATA_LICENSE_AUDIT.md`.
+> weights are licensed or publicly distributed. The project owner chose a
+> code-only release; publishing these artifacts is not planned. See
+> `../../DATA_LICENSE_AUDIT.md` for the decision record.
 
 ## Release Status
 
@@ -114,5 +114,5 @@ Training data was assembled from FineWeb/FineWeb-Edu variants, Chinese web
 corpora, and Chinese/English Wikipedia as documented in the project README.
 No model-weight license has been assigned. The repository's Apache-2.0 code
 license does not apply to this candidate weight. Public redistribution and
-commercial use remain on hold pending the review in
-`../../DATA_LICENSE_AUDIT.md`.
+commercial use are not authorized by this project, and publication is not
+planned. See `../../DATA_LICENSE_AUDIT.md`.

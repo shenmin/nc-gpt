@@ -15,10 +15,10 @@ NVIDIA RTX 4090 24GB 显存。项目从可复现的数据准备开始，已经�
 这个 Git 仓库是**仅代码的开源发布**。源代码和文档使用 Apache-2.0；训练语料、
 打包 token、训练得到的 tokenizer 文件、checkpoint、运行日志和模型权重均不进入 Git。
 
-`ncgpt-1p2b-base` 权重目前暂缓公开，等待 OpenCSG 与 Ultra-FineWeb 许可链取得
-书面确认。具体决策记录、数据版本、待确认问题和联系模板见
+`ncgpt-1p2b-base` 权重不计划公开。由于 OpenCSG 与 Ultra-FineWeb 许可链仍未
+解决，项目所有者决定长期采用仅代码开源。具体决策记录和数据版本见
 [DATA_LICENSE_AUDIT.CN.md](DATA_LICENSE_AUDIT.CN.md)。代码许可证不授予任何
-数据集或模型权重权利。
+数据集、训练所得 tokenizer 或模型权重权利。
 
 ## 当前状态
 
@@ -33,7 +33,7 @@ NVIDIA RTX 4090 24GB 显存。项目从可复现的数据准备开始，已经�
 | 最终 checkpoint 固定评估 | 已完成 | `reports/pretrain_final_eval.json` |
 | optimizer-free 发布包与生成验收 | 已完成 | `releases/ncgpt-1p2b-base/` |
 | 仅代码开源准备 | 已完成 | `LICENSE`、`NOTICE`、数据许可审计 |
-| 模型权重公开发布 | 阻塞 | 等待上游书面确认 |
+| 模型权重公开发布 | 不计划 | 仅代码开源决定 |
 | 继续预训练 / 风格训练 | 未开始 | 计划中 |
 
 ## 项目目标

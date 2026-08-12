@@ -18,11 +18,12 @@ documentation are licensed under Apache-2.0. Training corpora, packed token
 arrays, trained tokenizer artifacts, checkpoints, run logs, and model weights
 are excluded from Git.
 
-Public distribution of `ncgpt-1p2b-base` weights is currently on hold while
-the OpenCSG and Ultra-FineWeb license chains are resolved. See
-[DATA_LICENSE_AUDIT.md](DATA_LICENSE_AUDIT.md) for the decision record,
-source revisions, open questions, and contact templates. The code license does
-not grant any rights to datasets or model weights.
+Public distribution of `ncgpt-1p2b-base` weights is not planned. The project
+owner chose a code-only release because the OpenCSG and
+Ultra-FineWeb license chains remain unresolved. See
+[DATA_LICENSE_AUDIT.md](DATA_LICENSE_AUDIT.md) for the decision record and
+source revisions. The code license does not grant any rights to datasets,
+trained tokenizer artifacts, or model weights.
 
 ## Status
 
@@ -37,7 +38,7 @@ not grant any rights to datasets or model weights.
 | Fixed final checkpoint evaluation | Done | `reports/pretrain_final_eval.json` |
 | Optimizer-free release and generation acceptance | Done | `releases/ncgpt-1p2b-base/` |
 | Code-only open-source preparation | Done | `LICENSE`, `NOTICE`, license audit |
-| Public model-weight release | Blocked | Waiting for upstream written clarification |
+| Public model-weight release | Not planned | Code-only release decision |
 | Continued pretraining / style tuning | Not started | Planned |
 
 ## Project Goals

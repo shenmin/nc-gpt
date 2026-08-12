@@ -10,12 +10,16 @@
 | --- | --- | --- |
 | 源代码和文档 | 可以发布 | 与模型权重分离，使用 Apache-2.0 |
 | 原始或处理后的训练语料 | 不得分发 | 本项目没有取得上游数据的再分发权 |
-| 训练得到的 tokenizer 文件 | 暂缓 | tokenizer 使用待审计语料训练 |
-| token 数组和训练 checkpoint | 暂缓 | 它们由待审计语料直接生成 |
-| 基础模型权重 | 暂缓 | OpenCSG 与 Ultra-FineWeb 许可尚未闭环 |
+| 训练得到的 tokenizer 文件 | 不分发 | tokenizer 使用待审计语料训练 |
+| token 数组和训练 checkpoint | 不分发 | 它们由待审计语料直接生成 |
+| 基础模型权重 | 不分发 | 项目所有者决定仅开源代码 |
 
 当前没有为 tokenizer 或模型权重指定许可证。根目录 `LICENSE` 仅适用于本项目
 源代码和文档，不适用于这些产物。
+
+2026-08-12，项目所有者决定不申请上游授权，也不分发 tokenizer、checkpoint 或
+模型权重。下方联系模板仅作为审计记录保留，只有未来重新考虑该决定时才会使用；
+当前仅代码开源不需要联系这些机构。
 
 ## 直接训练来源
 
@@ -41,7 +45,7 @@ OpenCSG 与 Ultra-FineWeb 合计占训练 tokens 的 54.44%，不能按次要例
 及其衍生品编写，没有清楚说明从该数据集独立训练、且没有使用 OpenCSG 模型权重的模型
 应如何处理。
 
-需要向 `lorraineg@opencsg.com` 取得书面答复，明确以下问题：
+未来如重新考虑发布，则需要向 `lorraineg@opencsg.com` 取得书面答复，明确以下问题：
 
 1. OpenCSG 社区许可证是否适用于使用该数据集、但完全从零训练的模型权重？
 2. 是否允许在 Hugging Face 等平台公开分发这些权重供非商业使用？
@@ -88,7 +92,8 @@ ChineseWebText、TeleChat 和 CCI3。
 | TeleChat | Apache-2.0 metadata 与 TeleChat 社区协议、商业审批流程并存 |
 | CCI3 | 要求遵循单独的数据集用户协议 |
 
-应在 [Ultra-FineWeb Hugging Face Community](https://huggingface.co/datasets/openbmb/Ultra-FineWeb/discussions)
+未来如重新考虑发布，还应在
+[Ultra-FineWeb Hugging Face Community](https://huggingface.co/datasets/openbmb/Ultra-FineWeb/discussions)
 发起公开问题，要求 OpenBMB 提供逐来源许可矩阵和权重发布解释。
 
 ```text
@@ -113,9 +118,9 @@ ChineseWebText、TeleChat 和 CCI3 的许可。请问 OpenBMB 能否提供这些
 聚合数据集的 Apache-2.0 标签不会自动消除上游合同或归属义务；在模型卡里加入免责
 声明也不能补足原本不存在的分发权利。
 
-## 权重发布通过标准
+## 未来重新考虑的前提
 
-只有满足以下条件，模型权重才可以由“暂缓”改为“可以发布”：
+除非全部满足以下条件，否则当前“不分发”决定不应改变：
 
 1. 每个直接来源及 Ultra-FineWeb 的每个上游来源都有不可变的版本记录，并归档许可或条款。
 2. 书面答复覆盖公开分发、商业使用、托管推理、修改、下游再分发和归属。
