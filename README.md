@@ -2,14 +2,43 @@
 
 [中文说明](README.CN.md)
 
-`nc-GPT` is a local GPT-style language model training project built around a
-single consumer GPU, currently an NVIDIA RTX 4090 with 24 GB VRAM. The project
-starts from reproducible data preparation, then tokenizer training, token
-packing, and now includes a working GPT pretraining stack.
+Train a Chinese-English GPT language model from scratch on a single GPU.
+The original **1.2B** configuration targets a 24 GB RTX 4090. **nc-GPT 2**
+adds a [2.15B training example](configs/train_2p15b.yaml) and a synthetic
+GPU benchmark. Both use the same tokenizer and packed-data interfaces.
 
-The immediate goal is not to clone a chat assistant. It is to build a clean,
-inspectable, bilingual Chinese/English base model training pipeline that can
-later support continued pretraining and style tuning on personal fiction data.
+## nc-GPT 2
+
+The dense decoder has 40 layers, 32 attention heads, width 2,048, a
+65,536-token vocabulary and a 2,048-token context. With tied embeddings
+it has **2,151,843,840 parameters**. Each optimizer update processes
+4 sequences × 8 accumulation steps × 2,048 tokens = **65,536 tokens**.
+The example targets 523,786 updates (34.33B sampled tokens), not a
+guaranteed pass over every document.
+
+After installing the dependencies below, inspect the model without
+allocating its weights or build a self-contained Colab benchmark:
+
+```bash
+python scripts/inspect_model.py --config configs/train_2p15b.yaml
+python scripts/build_colab_probe.py
+```
+
+Upload `build/nc-gpt2-gpu-probe.ipynb`, not the source template. The probe
+uses random weights and synthetic tokens. It needs a BF16-capable CUDA GPU,
+but no dataset, Drive access or credentials. Its throughput excludes
+validation and checkpoint transfers. For less VRAM, try a smaller microbatch
+and increase accumulation to keep 32 sequences per update.
+
+After preparing your own tokenizer and packed tokens as described below,
+start local pretraining with `python scripts/train.py --config configs/train_2p15b.yaml`.
+The example enables activation recomputation to save memory. It resumes
+from its own `latest.pt` when available. New training checkpoints preserve
+Python, NumPy, PyTorch and active CUDA RNG state. Older checkpoints still
+load, but cannot reproduce the next random batch reliably.
+
+This is a standalone training example, not a hosted training service or a
+weight release. The results below refer to the original **1.2B** run.
 
 ## Release Boundary
 

@@ -1,14 +1,19 @@
 from __future__ import annotations
 
+import random
 import tempfile
 import unittest
 from dataclasses import asdict
 from pathlib import Path
+from unittest.mock import Mock, patch
 
+import numpy as np
 import torch
+from torch.utils.checkpoint import checkpoint
 
 from ncgpt.model import GPT, GPTConfig
-from scripts.train import load_initial_weights, maybe_resume, resolve_training_schedule
+from ncgpt.utils import save_checkpoint
+from scripts.train import load_initial_weights, maybe_resume, resolve_training_schedule, sample_text
 
 
 class TrainingScheduleTests(unittest.TestCase):
@@ -60,6 +65,47 @@ class WeightInitializationTests(unittest.TestCase):
             path,
         )
         return source
+
+    def test_diagnostic_sampling_preserves_rng_across_save_boundary(self) -> None:
+        model = GPT(self.config)
+        tokenizer = Mock()
+        tokenizer.encode.return_value = [1, 2]
+        before = torch.get_rng_state().clone()
+        sample_text(model, tokenizer, "fixture", 3, 1.0, 4, torch.device("cpu"))
+        self.assertTrue(torch.equal(before, torch.get_rng_state()))
+        self.assertTrue(model.training)
+
+    def test_resume_restores_random_streams_and_accepts_older_checkpoints(self) -> None:
+        def draw():
+            return random.random(), np.random.randint(100000), torch.rand(4).tolist()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "latest.pt"
+            model = GPT(self.config)
+            optimizer = torch.optim.AdamW(model.parameters())
+            device = torch.device("cpu")
+            save_checkpoint(path, model, optimizer, {}, 17, 2.5)
+            expected = draw()
+            draw()
+            self.assertEqual(maybe_resume(path, model, optimizer, device), (17, 2.5))
+            self.assertEqual(draw(), expected)
+
+            legacy = torch.load(path, map_location=device, weights_only=True)
+            del legacy["rng"]
+            torch.save(legacy, path)
+            self.assertEqual(maybe_resume(path, model, optimizer, device), (17, 2.5))
+
+    def test_activation_recomputation_stride_is_runtime_only(self) -> None:
+        self.config.n_layer = 3
+        self.config.gradient_checkpointing = True
+        model = GPT(self.config)
+        tokens = torch.tensor([[1, 2, 3]])
+        for stride, calls in ((0, 0), (1, 3), (2, 2)):
+            with self.subTest(stride=stride), patch("ncgpt.model.checkpoint", wraps=checkpoint) as run:
+                model.checkpoint_stride = stride
+                model(tokens)
+                self.assertEqual(run.call_count, calls)
+        self.assertNotIn("checkpoint_stride", model.state_dict())
 
     def test_load_initial_weights_strictly_without_optimizer(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

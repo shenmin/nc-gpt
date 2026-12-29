@@ -1,0 +1,46 @@
+# Standalone example for the local trainer, not a managed cloud session.
+run_name: ncgpt_2p15b
+
+data:
+  data_dir: data/tokens_full
+  tokenizer_path: data/tokenizer/nc_bpe_64k.model
+
+model:
+  vocab_size: 65536
+  block_size: 2048
+  n_layer: 40
+  n_head: 32
+  n_embd: 2048
+  dropout: 0.0
+  bias: false
+  gradient_checkpointing: true
+
+train:
+  out_dir: checkpoints/ncgpt_2p15b
+  device: cuda
+  seed: 42
+  dtype: bfloat16
+  param_dtype: bfloat16
+  matmul_precision: high
+  compile: false
+  fused_adamw: true
+  resume: true
+
+  batch_size: 4
+  gradient_accumulation_steps: 8
+  max_iters: 523786
+
+  learning_rate: 0.00015
+  min_lr: 0.000015
+  warmup_iters: 100
+  lr_decay_iters: 523786
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+
+  log_interval: 10
+  eval_interval: 900
+  eval_iters: 4
+  save_interval: 7200
+  sample_interval: 0

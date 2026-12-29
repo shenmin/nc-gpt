@@ -1,8 +1,8 @@
 # 训练数据许可审计
 
-最后更新：2026-08-12
+最后更新：2026-12-22
 
-本文记录 `ncgpt-1p2b-base` 训练数据的发布审计。它是工程合规记录，不是法律意见。
+本文记录 `ncgpt-1p2b-base` 训练数据的发布审计和 nc-GPT 2 的发布策略。它是工程合规记录，不是法律意见。
 
 ## 当前发布决定
 
@@ -20,6 +20,28 @@
 2026-08-12，项目所有者决定不申请上游授权，也不分发 tokenizer、checkpoint 或
 模型权重。下方联系模板仅作为审计记录保留，只有未来重新考虑该决定时才会使用；
 当前仅代码开源不需要联系这些机构。
+
+## nc-GPT 2 发布策略
+
+2026-12-22，项目所有者决定将仅代码开源策略延续到 nc-GPT 2 Base 和所有后训练分支。
+仅经审查的项目代码、配置和复现文档可作为公开候选。数据集只提供上游链接，复现者自行
+取得访问权限。项目不提供语料镜像，不分发处理后的数据包、训练所得分词器、检查点、
+权重、适配器或量化文件。这是项目的发布选择，并不表示上游一律禁止再分发。
+
+以下是 **SFT 候选语料**，不是 Base 预训练来源，也不表示已用于微调：
+
+- [Infinity-Instruct Gen](https://huggingface.co/datasets/BAAI/Infinity-Instruct)：
+  数据卡标注 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans)，
+  访问条件由使用者本人确认。若重新考虑分发，需单独审查署名和相同方式共享义务，
+  不能仅凭数据集的许可标签认定权重适用何种许可。
+- [SmolTalk](https://huggingface.co/datasets/HuggingFaceTB/smoltalk#license)：
+  发布方为所选四个自建子集（约束遵循、改写、摘要和 Magpie Ultra）标注 Apache-2.0，
+  不代表整套混合数据均采用该许可。Smol-Magpie-Ultra 使用了 Llama 3.1 的输出；
+  若考虑发布模型，还需核对 [Meta 条款](https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/LICENSE)
+  是否适用。
+
+训练前仍需审核上游使用条件。若要改变发布范围，须由项目所有者明确批准，并重新审查
+包含 Base 在内的完整训练来源。下文的直接训练来源清单仅涉及第一代。
 
 ## 直接训练来源
 

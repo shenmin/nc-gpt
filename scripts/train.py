@@ -24,6 +24,7 @@ from ncgpt.utils import (
     format_count,
     get_lr,
     load_yaml,
+    restore_rng,
     save_checkpoint,
     save_json,
     set_seed,
@@ -222,14 +223,17 @@ def sample_text(
     top_k: int,
     device: torch.device,
 ) -> str:
+    was_training = model.training
     model.eval()
-    ids = tokenizer.encode(prompt)
-    if not ids:
-        ids = [tokenizer.eot_id]
-    x = torch.tensor(ids, dtype=torch.long, device=device)[None, ...]
-    out = model.generate(x, max_new_tokens=max_new_tokens, temperature=temperature, top_k=top_k)
-    model.train()
-    return tokenizer.decode(out[0].tolist())
+    try:
+        ids = tokenizer.encode(prompt) or [tokenizer.eot_id]
+        x = torch.tensor(ids, dtype=torch.long, device=device)[None, ...]
+        # A diagnostic sample after a save must not advance the next update's RNG.
+        with torch.random.fork_rng(devices=[device] if device.type == "cuda" else []):
+            out = model.generate(x, max_new_tokens=max_new_tokens, temperature=temperature, top_k=top_k)
+        return tokenizer.decode(out[0].tolist())
+    finally:
+        model.train(was_training)
 
 
 def maybe_resume(
@@ -250,6 +254,8 @@ def maybe_resume(
         )
     model.load_state_dict(checkpoint["model"])
     optimizer.load_state_dict(checkpoint["optimizer"])
+    if "rng" in checkpoint:
+        restore_rng(checkpoint["rng"], device)
     return int(checkpoint["iter_num"]), float(checkpoint.get("best_val_loss", float("inf")))
 
 

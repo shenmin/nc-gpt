@@ -40,6 +40,22 @@ def set_seed(seed: int) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
+def capture_rng(device: torch.device) -> dict[str, Any]:
+    algorithm, keys, index, has_gauss, cached = np.random.get_state()
+    return {"python": random.getstate(), "numpy": (algorithm, keys.tolist(), index, has_gauss, cached),
+            "torch": torch.get_rng_state(),
+            "cuda": torch.cuda.get_rng_state(device) if device.type == "cuda" else None}
+
+
+def restore_rng(state: dict[str, Any], device: torch.device) -> None:
+    algorithm, keys, index, has_gauss, cached = state["numpy"]
+    random.setstate(state["python"])
+    np.random.set_state((algorithm, np.asarray(keys, dtype=np.uint32), index, has_gauss, cached))
+    torch.set_rng_state(state["torch"].cpu())
+    if device.type == "cuda" and state["cuda"] is not None:
+        torch.cuda.set_rng_state(state["cuda"].cpu(), device)
+
+
 def dtype_from_name(name: str) -> torch.dtype:
     normalized = str(name).lower()
     if normalized in {"float32", "fp32"}:
@@ -136,6 +152,7 @@ def save_checkpoint(
             "config": config,
             "iter_num": iteration,
             "best_val_loss": best_val_loss,
+            "rng": capture_rng(next(model.parameters()).device),
             "created_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         },
         tmp_path,

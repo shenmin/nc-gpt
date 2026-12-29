@@ -1,9 +1,9 @@
 # Training Data License Audit
 
-Last updated: 2026-08-12
+Last updated: 2026-12-22
 
-This document records the release review for the `ncgpt-1p2b-base` training
-data. It is an engineering compliance record, not legal advice.
+This document covers the `ncgpt-1p2b-base` data review and the nc-GPT 2
+release policy. It is an engineering compliance record, not legal advice.
 
 ## Current Release Decision
 
@@ -22,6 +22,35 @@ On 2026-08-12, the project owner decided not to pursue upstream permissions
 and not to distribute the tokenizer, checkpoints, or weights. The contact
 templates below are retained only as an audit trail in case that decision is
 revisited. No outreach is required for the current code-only release.
+
+## nc-GPT 2 Release Policy
+
+On 2026-12-22 the owner extended the code-only policy to nc-GPT 2 Base and
+all post-training branches. Only reviewed project code, configuration and
+reproduction documentation are candidates for publication. Link to upstream
+datasets; each reproducer obtains access independently. Do not mirror data,
+redistribute processed packs or release trained tokenizers, checkpoints,
+weights, adapters or quantized files. This is a project decision, not a
+blanket restriction imposed by the dataset authors.
+
+The following are **SFT candidates**, not Base training sources or a record
+of completed fine-tuning:
+
+- [Infinity-Instruct Gen](https://huggingface.co/datasets/BAAI/Infinity-Instruct):
+  the data card lists [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+  Users must personally meet the access conditions. Review attribution and
+  ShareAlike separately if distribution is reconsidered; their application
+  to weights is not settled by the dataset label alone.
+- [SmolTalk](https://huggingface.co/datasets/HuggingFaceTB/smoltalk#license):
+  the publisher lists Apache-2.0 for the four selected original subsets
+  (constraints, rewrite, summarize and Magpie Ultra), not the entire mix.
+  Smol-Magpie-Ultra used Llama 3.1 outputs. Review the applicability of
+  [Meta's terms](https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/LICENSE)
+  before considering public model distribution.
+
+Review upstream conditions before training. Any change to the release scope
+requires explicit owner approval and a fresh review of the complete training
+history, including Base. The source inventory below covers the first generation.
 
 ## Direct Training Sources
 

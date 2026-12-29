@@ -93,6 +93,7 @@ class GPT(nn.Module):
     def __init__(self, config: GPTConfig):
         super().__init__()
         self.config = config
+        self.checkpoint_stride = 1  # Runtime-only: 0 disables recomputation, 2 uses alternate blocks.
         self.transformer = nn.ModuleDict(
             {
                 "wte": nn.Embedding(config.vocab_size, config.n_embd),
@@ -126,8 +127,9 @@ class GPT(nn.Module):
         pos = torch.arange(0, seq_len, dtype=torch.long, device=idx.device)
         x = self.transformer.wte(idx) + self.transformer.wpe(pos)
         x = self.transformer.drop(x)
-        for block in self.transformer.h:
-            if self.config.gradient_checkpointing and self.training:
+        for i, block in enumerate(self.transformer.h):
+            if (self.config.gradient_checkpointing and self.training and self.checkpoint_stride
+                    and i % self.checkpoint_stride == 0):
                 x = checkpoint(block, x, use_reentrant=False)
             else:
                 x = block(x)
