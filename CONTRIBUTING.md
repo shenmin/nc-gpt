@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for contributing to `nc_gpt`.
+Thank you for contributing to nc-GPT.
 
 ## Development Setup
 
@@ -17,15 +17,15 @@ training is required.
 
 ## Change Guidelines
 
-- Keep generated corpora, token arrays, logs, checkpoints, and model weights
-  out of Git.
-- Preserve source dataset names, immutable revisions, and provenance metadata
-  when changing data preparation.
+- Submit only code, configuration, tests, and documentation. Do not submit
+  training data, even if redistribution is permitted.
+- When changing data preparation, link to upstream datasets and document their
+  immutable revisions and provenance.
+- Keep token arrays, trained tokenizers, checkpoints, weights, logs, generated
+  samples, evaluation reports, and release manifests out of Git.
 - Add or update focused verification for behavior changes.
 - Update both `README.md` and `README.CN.md` when project status or commands
   change.
-- Do not add training data unless its redistribution rights are explicit and
-  documented.
 
 Before opening a pull request, run:
 

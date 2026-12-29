@@ -7,12 +7,17 @@ data/
 checkpoints/
 logs/
 
-# Model weights and trained tokenizer artifacts remain local
+# Keep evaluation reports and complete local exports out of Git.
+/reports/
+/releases/
+
+# Model and tokenizer artifacts may also be written outside the export directory.
 *.pt
 *.pth
 *.safetensors
-releases/**/*.model
-releases/**/*.vocab
+*.gguf
+*.model
+*.vocab
 
 # Python and test artifacts
 __pycache__/

@@ -104,7 +104,7 @@ After training completed, both `best.pt` (step 439,000) and `latest.pt` (step 50
 | **`latest.pt` (selected)** | **500,000** | **3.037422** | **20.851** | **`3.044250` / `20.994`** |
 
 - **What is perplexity (PPL)?** Think of perplexity as the model's average "branching uncertainty" when predicting the next token. Given the same tokenizer and evaluation text, lower perplexity means the model assigns higher probability to what actually comes next—though base perplexity does not directly measure chat or instruction-following quality.
-- **Full report & local export notes:** See [`reports/pretrain_final_eval.json`](reports/pretrain_final_eval.json) and [`releases/ncgpt-1p2b-base/README.md`](releases/ncgpt-1p2b-base/README.md).
+- **Reproduce the evaluation:** Use the [fixed-window evaluation script](scripts/evaluate_checkpoints.py) to compare your own checkpoints and save the report locally.
 
 ---
 
@@ -247,8 +247,6 @@ assets/                  # Adaptive light/dark SVG project logos
 configs/                 # Corpus, tokenizer, 1.2B (4090), 2.15B, CPT, probe & smoke YAML configs
 ncgpt/                   # Core PyTorch library (model, memmap data, tokenizer, utils, private_data, chat_audit)
 notebooks/               # Standalone Colab GPU throughput probe template
-releases/                # Local release metadata & validation schema (weights excluded from Git)
-reports/                 # Fixed-window evaluation report for nc-GPT 1
 scripts/                 # CLI tools for data prep, tokenization, training, evaluation, sampling & export
 tests/                   # Automated unit tests for model, data, training schedule & GPU probe
 ```

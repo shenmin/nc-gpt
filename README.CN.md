@@ -104,7 +104,7 @@ flowchart LR
 | **`latest.pt`（选用）** | **500,000** | **3.037422** | **20.851** | **`3.044250` / `20.994`** |
 
 - **什么是困惑度（PPL）？** 可以把困惑度理解为模型预测下一个词时的平均“犹豫程度”。在同一分词器和测试文本下，困惑度越低，说明模型给真实出现的文本分配了更高的概率；但它不直接等同于对话或指令遵循能力。
-- **完整报告与本地导出说明：** 详见 [`reports/pretrain_final_eval.json`](reports/pretrain_final_eval.json) 与 [`releases/ncgpt-1p2b-base/README.md`](releases/ncgpt-1p2b-base/README.md)。
+- **复现评估：** 使用 [固定窗口评估脚本](scripts/evaluate_checkpoints.py) 比较自己的检查点，报告保存在本地。
 
 ---
 
@@ -247,8 +247,6 @@ assets/                  # 自适应深浅色 SVG 项目 Logo
 configs/                 # 语料、分词器、1.2B（4090）、2.15B、CPT、探针与冒烟配置
 ncgpt/                   # 核心 PyTorch 代码（model、memmap data、tokenizer、utils、private_data、chat_audit）
 notebooks/               # 独立 Colab GPU 吞吐测速笔记本模板
-releases/                # 本地发布元数据与校验说明（大型权重不进入 Git）
-reports/                 # nc-GPT 1 固定窗口评估报告
 scripts/                 # 语料准备、分词、训练、评估、采样与导出命令行工具
 tests/                   # 覆盖模型、数据加载、训练日程与 GPU 测速的单元测试
 ```
