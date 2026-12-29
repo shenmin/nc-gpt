@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 356 100" width="356" height="100" role="img" aria-label="nc-GPT">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 100" width="360" height="100" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" role="img" aria-label="nc-GPT">
   <title>nc-GPT</title>
   <defs>
     <linearGradient id="emblem-bg-light" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -21,62 +21,48 @@
     </linearGradient>
   </defs>
 
-  <!-- Emblem: 4x4 Causal Self-Attention Matrix -->
-  <g transform="translate(14, 14)">
+  <!-- Emblem: 4x4 Causal Self-Attention Matrix (integer pixel grid) -->
+  <g transform="translate(36, 14)">
     <rect x="0" y="0" width="72" height="72" rx="18" fill="url(#emblem-bg-light)" />
-    <rect x="0.75" y="0.75" width="70.5" height="70.5" rx="17.25" fill="none" stroke="url(#emblem-rim)" stroke-width="1.5" />
+    <rect x="1" y="1" width="70" height="70" rx="17" fill="none" stroke="url(#emblem-rim)" stroke-width="1.5" />
 
-    <!-- Upper-triangle masked cells -->
+    <!-- Masked upper-triangle cells -->
     <g fill="#94A3B8" fill-opacity="0.16">
-      <rect x="25.5" y="13.5" width="9" height="9" rx="2.4" />
-      <rect x="37.5" y="13.5" width="9" height="9" rx="2.4" />
-      <rect x="49.5" y="13.5" width="9" height="9" rx="2.4" />
-      <rect x="37.5" y="25.5" width="9" height="9" rx="2.4" />
-      <rect x="49.5" y="25.5" width="9" height="9" rx="2.4" />
-      <rect x="49.5" y="37.5" width="9" height="9" rx="2.4" />
+      <rect x="25" y="12" width="9" height="9" rx="2.4" />
+      <rect x="38" y="12" width="9" height="9" rx="2.4" />
+      <rect x="51" y="12" width="9" height="9" rx="2.4" />
+      <rect x="38" y="25" width="9" height="9" rx="2.4" />
+      <rect x="51" y="25" width="9" height="9" rx="2.4" />
+      <rect x="51" y="38" width="9" height="9" rx="2.4" />
     </g>
 
-    <!-- Lower-triangle causal attention cells -->
-    <rect x="13.5" y="13.5" width="9" height="9" rx="2.4" fill="#E2E8F0" fill-opacity="0.52" />
+    <!-- Causal lower-triangle attended cells -->
+    <rect x="12" y="12" width="9" height="9" rx="2.4" fill="#E2E8F0" fill-opacity="0.52" />
 
-    <rect x="13.5" y="25.5" width="9" height="9" rx="2.4" fill="#E2E8F0" fill-opacity="0.62" />
-    <rect x="25.5" y="25.5" width="9" height="9" rx="2.4" fill="#E2E8F0" fill-opacity="0.76" />
+    <rect x="12" y="25" width="9" height="9" rx="2.4" fill="#E2E8F0" fill-opacity="0.62" />
+    <rect x="25" y="25" width="9" height="9" rx="2.4" fill="#E2E8F0" fill-opacity="0.76" />
 
-    <rect x="13.5" y="37.5" width="9" height="9" rx="2.4" fill="#E2E8F0" fill-opacity="0.72" />
-    <rect x="25.5" y="37.5" width="9" height="9" rx="2.4" fill="#E2E8F0" fill-opacity="0.84" />
-    <rect x="37.5" y="37.5" width="9" height="9" rx="2.4" fill="#F8FAFC" fill-opacity="0.95" />
+    <rect x="12" y="38" width="9" height="9" rx="2.4" fill="#E2E8F0" fill-opacity="0.72" />
+    <rect x="25" y="38" width="9" height="9" rx="2.4" fill="#E2E8F0" fill-opacity="0.84" />
+    <rect x="38" y="38" width="9" height="9" rx="2.4" fill="#F8FAFC" fill-opacity="0.95" />
 
-    <rect x="13.5" y="49.5" width="9" height="9" rx="2.4" fill="#E2E8F0" fill-opacity="0.80" />
-    <rect x="25.5" y="49.5" width="9" height="9" rx="2.4" fill="#F1F5F9" fill-opacity="0.90" />
-    <rect x="37.5" y="49.5" width="9" height="9" rx="2.4" fill="#F8FAFC" fill-opacity="0.98" />
+    <rect x="12" y="51" width="9" height="9" rx="2.4" fill="#E2E8F0" fill-opacity="0.80" />
+    <rect x="25" y="51" width="9" height="9" rx="2.4" fill="#F1F5F9" fill-opacity="0.90" />
+    <rect x="38" y="51" width="9" height="9" rx="2.4" fill="#F8FAFC" fill-opacity="0.98" />
 
     <!-- Subtle glow + Active Next-Token Frontier Cell -->
-    <rect x="47.5" y="47.5" width="13" height="13" rx="4" fill="#38BDF8" fill-opacity="0.22" />
-    <rect x="49.5" y="49.5" width="9" height="9" rx="2.4" fill="url(#frontier-grad)" />
+    <rect x="49" y="49" width="13" height="13" rx="4" fill="#38BDF8" fill-opacity="0.22" />
+    <rect x="51" y="51" width="9" height="9" rx="2.4" fill="url(#frontier-grad)" />
   </g>
 
-  <!-- Wordmark: nc -->
-  <g fill="none" stroke="#475569" stroke-width="5.8" stroke-linecap="butt" stroke-linejoin="miter">
-    <!-- n -->
-    <path d="M 111 40.2 V 70" />
-    <path d="M 111 53 C 111 45.2 116.5 42.6 121.8 42.6 C 127.8 42.6 132.4 46.2 132.4 53 V 70" />
-    <!-- c -->
-    <path d="M 167.9 47.4 A 12.2 12.2 0 1 0 167.9 62.6" />
-  </g>
+  <!-- Wordmark: native OS-hinted sans-serif typography -->
+  <text x="186" y="68" text-anchor="end" fill="#475569"
+        font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', 'Helvetica Neue', Arial, sans-serif"
+        font-size="54" font-weight="600" letter-spacing="-1">nc</text>
 
-  <!-- Accent Separator -->
-  <rect x="179.5" y="49.4" width="15" height="5.2" rx="2.6" fill="url(#accent-grad)" />
+  <rect x="196" y="48" width="16" height="5" rx="2.5" fill="url(#accent-grad)" />
 
-  <!-- Wordmark: GPT -->
-  <g fill="none" stroke="#0F172A" stroke-width="7.2" stroke-linecap="butt" stroke-linejoin="miter">
-    <!-- G: pure geometric circular G -->
-    <path d="M 243.4 37.3 A 17.4 17.4 0 1 0 247.9 49.0" />
-    <path d="M 230.8 49.0 H 251.5" />
-    <!-- P -->
-    <path d="M 268.5 28 V 70" />
-    <path d="M 268.5 31.6 H 283.2 A 10.6 10.6 0 0 1 283.2 52.8 H 268.5" />
-    <!-- T (optically kerned closer to P) -->
-    <path d="M 301.5 31.6 H 339.5" />
-    <path d="M 320.5 31.6 V 70" />
-  </g>
+  <text x="222" y="68" text-anchor="start" fill="#0F172A"
+        font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', 'Helvetica Neue', Arial, sans-serif"
+        font-size="54" font-weight="700" letter-spacing="0.5">GPT</text>
 </svg>
